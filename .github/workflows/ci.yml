@@ -1,0 +1,38 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 6 * * 1' # weekly: catches rules that drifted from the live API
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Generated files are in sync with src/rules.md
+        run: node scripts/build.mjs --check
+      - name: Every endpoint in the rules exists in the live OpenAPI specs
+        run: node scripts/check-endpoints.mjs
+      - name: shellcheck install.sh
+        run: shellcheck install.sh
+      - name: install.sh smoke test
+        run: |
+          set -eu
+          tmp=$(mktemp -d)
+          (cd "$tmp" && sh "$GITHUB_WORKSPACE/install.sh" all)
+          for f in AGENTS.md .cursor/rules/crossly.mdc .github/copilot-instructions.md .windsurf/rules/crossly.md \
+                   .clinerules/crossly.md .roo/rules/crossly.md GEMINI.md .rules CONVENTIONS.md .junie/guidelines.md; do
+            test -s "$tmp/$f" || { echo "missing $f"; exit 1; }
+          done
+          # a second run must not overwrite without --force
+          echo keep > "$tmp/GEMINI.md"
+          (cd "$tmp" && sh "$GITHUB_WORKSPACE/install.sh" gemini)
+          grep -qx keep "$tmp/GEMINI.md"
+          echo "install.sh OK"
