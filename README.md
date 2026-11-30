@@ -55,6 +55,12 @@ node scripts/check-endpoints.mjs       # every /v1 path in the rules exists in t
 
 Every statement must come from the OpenAPI specs (https://crossly.net/openapi/seller.json, https://crossly.net/openapi/buyer.json), the SDK sources or https://crossly.net/docs. If it can't be confirmed, leave it out.
 
+## Links
+
+- [Create a free Crossly account](https://crossly.net/register)
+- [API quickstart](https://crossly.net/docs/api-quickstart)
+- [All Crossly developer tools](https://github.com/crossly-dev)
+
 ## License
 
 [MIT](LICENSE)
